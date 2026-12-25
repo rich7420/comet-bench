@@ -1,0 +1,36 @@
+{
+  "_comment": "Arms for runners/run_arms.py. jar = basename of a jar/so pair under $PILOT_HOME/build whose sha256 is in $BENCH_EVIDENCE/<jar>.sha256 and whose build_<jar>.rc is 0 (null = plain Spark). chunk_bytes is exported as COMET_MEMORY_CHUNK_BYTES for that JVM (0 = unset). profiled attaches async-profiler and runs one pass. conf is merged into the Spark confs of that arm; onheap applies onheap_conf. counters marks jars whose native library prints one COMETMEM line per task.",
+  "jars": {
+    "filters": {"counters": false},
+    "chunks-v1": {"counters": true},
+    "stock": {"counters": false},
+    "stock-release": {"counters": false},
+    "chunks": {"counters": true},
+    "chunks-release": {"counters": true},
+    "filters-release": {"counters": false},
+    "chunks-logging": {"counters": true}
+  },
+  "onheap_conf": {
+    "spark.memory.offHeap.enabled": "false",
+    "spark.comet.exec.onHeap.enabled": "true"
+  },
+  "arms": {
+    "P": {"jar": null, "chunk_bytes": 0, "profiled": false},
+    "F": {"jar": "filters", "chunk_bytes": 0, "profiled": false},
+    "M0": {"jar": "chunks-v1", "chunk_bytes": 0, "profiled": false},
+    "M8": {"jar": "chunks-v1", "chunk_bytes": 8388608, "profiled": false},
+    "M64": {"jar": "chunks-v1", "chunk_bytes": 67108864, "profiled": false},
+    "D0": {"jar": "chunks-v1", "chunk_bytes": 0, "profiled": true},
+    "D8": {"jar": "chunks-v1", "chunk_bytes": 8388608, "profiled": true},
+    "U": {"jar": "filters", "chunk_bytes": 0, "profiled": false, "onheap": true},
+    "C": {"jar": "filters", "chunk_bytes": 0, "profiled": false, "conf": {"spark.comet.exec.sort.coalesceInput.enabled": "true"}},
+    "I": {"jar": "filters", "chunk_bytes": 0, "profiled": false, "conf": {"spark.comet.exec.respectDataFusionConfigs": "true", "spark.comet.datafusion.execution.sort_in_place_threshold_bytes": "134217728"}},
+    "S": {"jar": "stock", "chunk_bytes": 0, "profiled": false},
+    "L": {"jar": "stock-release", "chunk_bytes": 0, "profiled": false},
+    "N8": {"jar": "chunks", "chunk_bytes": 8388608, "profiled": false},
+    "NL": {"jar": "chunks-release", "chunk_bytes": 8388608, "profiled": false},
+    "FL": {"jar": "filters-release", "chunk_bytes": 0, "profiled": false},
+    "N0log": {"jar": "chunks-logging", "chunk_bytes": 0, "profiled": false},
+    "N8log": {"jar": "chunks-logging", "chunk_bytes": 8388608, "profiled": false}
+  }
+}

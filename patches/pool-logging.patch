@@ -1,0 +1,94 @@
+diff --git a/spark/src/main/java/org/apache/spark/CometTaskMemoryManager.java b/spark/src/main/java/org/apache/spark/CometTaskMemoryManager.java
+index 48a1ab8..d0fd358 100644
+--- a/spark/src/main/java/org/apache/spark/CometTaskMemoryManager.java
++++ b/spark/src/main/java/org/apache/spark/CometTaskMemoryManager.java
+@@ -20,6 +20,8 @@
+ package org.apache.spark;
+ 
+ import java.io.IOException;
++import java.lang.reflect.Field;
++import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.concurrent.atomic.AtomicLong;
+ 
+ import org.slf4j.Logger;
+@@ -52,6 +54,66 @@ public class CometTaskMemoryManager {
+   private final NativeMemoryConsumer nativeMemoryConsumer;
+   private final AtomicLong used = new AtomicLong();
+ 
++  // Pool logging (diagnostic build, not part of Comet): logs Spark's off-heap execution
++  // pool state when a grant is short, and each time this task's holding crosses a 32 MiB mark
++  // above 512 MiB. n = tasks Spark counts in the pool (memoryForTask.size), leX = tasks holding
++  // at most X MiB. Reads the pool under the memory manager's monitor, which Spark's pool uses.
++  private static final long PROBE_FLOOR = 512L << 20;
++  private static final long PROBE_STEP = 32L << 20;
++  private static final int PROBE_SHORT_MAX = 200;
++  private final AtomicLong probeMark = new AtomicLong(PROBE_FLOOR);
++  private final AtomicInteger probeShort = new AtomicInteger();
++  private static volatile Field poolField;
++  private static volatile Field mapField;
++
++  private static Field findField(Class<?> c, String suffix) {
++    for (Class<?> k = c; k != null; k = k.getSuperclass()) {
++      for (Field f : k.getDeclaredFields()) {
++        if (f.getName().equals(suffix) || f.getName().endsWith("$" + suffix)) {
++          f.setAccessible(true);
++          return f;
++        }
++      }
++    }
++    throw new IllegalStateException("no field " + suffix + " in " + c);
++  }
++
++  private void probe(String why, long size, long acquired, long newUsed) {
++    try {
++      org.apache.spark.memory.MemoryManager mm = SparkEnv.get().memoryManager();
++      if (poolField == null) poolField = findField(mm.getClass(), "offHeapExecutionMemoryPool");
++      Object pool = poolField.get(mm);
++      if (mapField == null) mapField = findField(pool.getClass(), "memoryForTask");
++      scala.collection.mutable.HashMap<?, ?> map = (scala.collection.mutable.HashMap<?, ?>) mapField.get(pool);
++      long self = -1, sum = 0, max = 0, poolSize, free;
++      int n = 0, le8 = 0, le16 = 0, le64 = 0;
++      synchronized (mm) {
++        scala.collection.Iterator<?> it = map.iterator();
++        while (it.hasNext()) {
++          scala.Tuple2<?, ?> t = (scala.Tuple2<?, ?>) it.next();
++          long k = (Long) t._1();
++          long v = (Long) t._2();
++          n++;
++          sum += v;
++          max = Math.max(max, v);
++          if (v <= (8L << 20)) le8++;
++          if (v <= (16L << 20)) le16++;
++          if (v <= (64L << 20)) le64++;
++          if (k == taskAttemptId) self = v;
++        }
++        poolSize = (Long) pool.getClass().getMethod("poolSize").invoke(pool);
++        free = (Long) pool.getClass().getMethod("memoryFree").invoke(pool);
++      }
++      logger.warn(
++          "COMETPROBE why={} tid={} stage={} stageAttempt={} part={} req={} got={} used={} self={} n={} le8={} le16={} le64={} sum={} max={} pool={} free={} t={}",
++          why, taskAttemptId, taskContext.stageId(), taskContext.stageAttemptNumber(),
++          taskContext.partitionId(), size, acquired, newUsed, self, n, le8, le16, le64, sum, max,
++          poolSize, free, System.currentTimeMillis());
++    } catch (Throwable e) {
++      logger.warn("COMETPROBE error {}", e.toString());
++    }
++  }
++
+   public CometTaskMemoryManager(long id, long taskAttemptId) {
+     this.id = id;
+     this.taskAttemptId = taskAttemptId;
+@@ -78,6 +140,13 @@ public class CometTaskMemoryManager {
+     }
+     long acquired = acquireFromSpark(size);
+     long newUsed = used.addAndGet(acquired);
++    if (acquired < size && probeShort.incrementAndGet() <= PROBE_SHORT_MAX) {
++      probe("short", size, acquired, newUsed);
++    }
++    long mark = probeMark.get();
++    if (newUsed >= mark && probeMark.compareAndSet(mark, (newUsed / PROBE_STEP + 1) * PROBE_STEP)) {
++      probe("mark", size, acquired, newUsed);
++    }
+     // A partial grant is routine, not an error: the native pool either refuses the reservation,
+     // which tells the operator to spill, or carries the shortfall as overcommit. A refusal that
+     // fails the task says in its error what Spark granted and which consumers hold the most.

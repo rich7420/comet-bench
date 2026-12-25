@@ -1,0 +1,9 @@
+2026-12-23T20:10:11Z
+arm64
+openjdk version "17.0.21" 2026-10-20
+mode=static_fresh readers=8 others=127 rounds=20000 seconds=0.35 found=161669868 miss=3 discarded=0
+mode=static_pregrow readers=8 others=127 rounds=20000 seconds=0.33 found=87237200 miss=0 discarded=0
+mode=static_fresh readers=8 others=127 rounds=20000 seconds=0.25 found=69227179 miss=2 discarded=0
+mode=static_pregrow readers=8 others=127 rounds=20000 seconds=0.29 found=93858678 miss=0 discarded=0
+mode=static_fresh readers=8 others=127 rounds=20000 seconds=0.31 found=157692702 miss=3 discarded=0
+mode=static_pregrow readers=8 others=127 rounds=20000 seconds=0.36 found=108234830 miss=0 discarded=0

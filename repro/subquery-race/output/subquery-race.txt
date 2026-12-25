@@ -1,0 +1,9 @@
+mode=plain readers=8 others=63 rounds=2000 seconds=0.05 found=3514 notFound=78 other=0 discarded=9609
+rc=0
+mode=plain readers=8 others=63 rounds=2000 seconds=0.04 found=3691 notFound=70 other=0 discarded=9519
+rc=0
+mode=plain readers=8 others=63 rounds=2000 seconds=0.04 found=3765 notFound=73 other=0 discarded=9893
+rc=0
+rc=0
+mode=locked readers=8 others=63 rounds=2000 done=182 seconds=60.90 found=3851181 notFound=0 other=0 discarded=1416
+mode=plain readers=8 others=63 rounds=2000 done=2000 seconds=0.04 found=3231 notFound=75 other=0 discarded=9147

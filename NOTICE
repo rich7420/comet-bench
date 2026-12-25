@@ -1,0 +1,28 @@
+comet-bench
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+TPC-DS
+TPC Benchmark and TPC-DS are trademarks of the Transaction Processing Performance Council (TPC).
+The workload used here is derived from TPC-DS: the data come from the TPC-DS v4 data generator (dsdgen) and the
+queries from a public Spark SQL port of the TPC-DS v4 queries. The runs do not follow the TPC-DS specification or
+run rules, have not been audited, and report no TPC-DS metric. The numbers in this repository are not TPC-DS
+benchmark results and are not comparable to published TPC-DS results.
+
+This repository does not redistribute the generator, the data or the query text. harness/prepare.py and bench.sh
+download them from these sources and check their sha256:
+- Queries: https://github.com/KubedAI/spark-sql-perf at revision 17f7b1b898a6d22c10798ad3c447687de35e31df,
+  src/main/resources/tpcds_4_0/ (hashes in harness/pins.json).
+- Table definitions: TPCDSTables.scala from the same revision.
+- Generator: https://github.com/heyujiao99/tpcds-kit at revision 12c98350ad3c90c05aef9138822b016d53e0fe7b
+  (the revision used by the AWS data-on-eks Comet benchmark image). Its use is subject to the TPC's license terms.
+
+Apache DataFusion Comet, Apache Spark and Apache Iceberg are projects of the Apache Software Foundation. This
+repository downloads their released artifacts or builds Comet from its source. patches/ holds diffs against Apache
+DataFusion Comet source (Apache License 2.0), and repro/union-coalesce/README.md quotes one Comet source comment. No
+other Comet, Spark or Iceberg code is included.
+
+Apache DataFusion Comet
+Copyright 2024-2026 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).

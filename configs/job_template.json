@@ -1,0 +1,22 @@
+{
+  "phase": "patch",
+  "pins": {
+    "sql_revision": "17f7b1b898a6d22c10798ad3c447687de35e31df",
+    "sql": {
+      "q72": "343a7a24a58459172bf481008c5b12ca1c340529a8f2b19737480994ff96c069",
+      "q21": "69100d8dc9badf9c033e62303b89e6ee920270dea104554c5f9e08ace675a6ac",
+      "q50": "266efaf4db825d897e10b4ee952f7dc7a6a3a52624a352ad73bc67ee0cc1b3d9",
+      "q17": "a9070eb1d4680770761e73b76f35e4c1f3b17729a1e739ccd6a713bba7d9b2e0",
+      "q67": "f85e188eb95243782f3ccd90d85212b5323310af212587c8f10f90f92fc5b051",
+      "q95": "f0434fe8a339b0db4c4b11ac7f6002bd87deb76fe2a3faca6884f138d85eaf4b"
+    },
+    "jars": {
+      "comet-spark-spark3.5_2.12-1.2.0.jar": "370c7d8c7c060578c7dc06ee2c518e7a51f8d9edad90ca5069e34bcfef8595cb",
+      "comet-spark-spark4.1_2.13-1.2.0.jar": "5055c43dca9e8cce83c33b1ff25646d1436c94698ca48beb3475bf60843b8d37",
+      "iceberg-spark-runtime-3.5_2.12-1.11.0.jar": "94b8e36fc329f0293d44ba9e01b784a56e9501affec1842d898144c51f6e486a",
+      "iceberg-spark-runtime-4.1_2.13-1.11.0.jar": "d6ea6c5d099288daeb7d5a92061bd3d7d8f296492632b42378e5f2f0e3066242"
+    }
+  },
+  "storage": "iceberg",
+  "spark": "4.1.4"
+}

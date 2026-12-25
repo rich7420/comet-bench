@@ -1,0 +1,18 @@
+== diag_comet120.log
+      2 === Applying Rule org.apache.spark.sql.execution.adaptive.CoalesceShufflePartitions ===
+== diag_comet120_scanbranch.log
+      1 === Applying Rule org.apache.comet.rules.CometCoalesceShufflePartitions ===
+      1 === Applying Rule org.apache.spark.sql.execution.adaptive.CoalesceShufflePartitions ===
+== diag_comet120nounion.log
+      2 === Applying Rule org.apache.spark.sql.execution.adaptive.CoalesceShufflePartitions ===
+== diag_comet130.log
+      2 === Applying Rule org.apache.spark.sql.execution.adaptive.CoalesceShufflePartitions ===
+== diag_comet130_scanbranch.log
+      1 === Applying Rule org.apache.comet.rules.CometCoalesceShufflePartitions ===
+      1 === Applying Rule org.apache.spark.sql.execution.adaptive.CoalesceShufflePartitions ===
+== diag_comet130nounion.log
+      2 === Applying Rule org.apache.spark.sql.execution.adaptive.CoalesceShufflePartitions ===
+== diag_spark.log
+      2 === Applying Rule org.apache.spark.sql.execution.adaptive.CoalesceShufflePartitions ===
+== diag_spark_scanbranch.log
+      2 === Applying Rule org.apache.spark.sql.execution.adaptive.CoalesceShufflePartitions ===

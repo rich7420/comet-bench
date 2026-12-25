@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+# local state, data, builds and run outputs never belong in this repository
+runs/
+evidence/
+*.jar
+*.so
+*.parquet
+*.status.jsonl
+.env
