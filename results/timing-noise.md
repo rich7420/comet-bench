@@ -10,7 +10,9 @@ Facts only. Host, slot counts and Spark settings are in `103-queries.md`; build 
   dry runs and the profile-only runs are left out. That leaves 18 runs.
 - The second interleaved q14 run (`q14-xeon.md`) was still running at the copy: 4 of its 12 JVMs had ended.
 - A (JVM, query) value is the median of that JVM's timed passes.
-- The pooled values include JVMs of builds that are not reported on these pages.
+- The pooled values also include JVMs of the DataFusion backport builds (`q72-datafusion-joins.md`) and of builds no
+  page reports: join filters with extra settings (`../docs/reproducibility.md`), and two builds of the first runs
+  that ran only q72 with a changed query text.
 - Correctness in these 18 runs: every query result equals Spark's except q65 in the 103-query runs (every build,
   Spark included), the q14a/q14b allocation failures of Comet 1.2.0 and chunks v1 8 MiB at 64 slots, and the failed
   JVMs of the two q14 runs. The first two tables use only JVMs whose query results all equal Spark's. The warm-up
@@ -21,7 +23,7 @@ Runs referred to below:
 
 | Run | Slots | Date and time | Builds compared | Queries |
 | --- | ---: | --- | --- | --- |
-| first runs | 64 | 2026-12-23, 10:47–16:40 | Spark, Comet main, join filters and builds not reported here, each in a forward and a reverse order | q72, q95, q50 |
+| first runs | 64 | 2026-12-23, 10:47–16:40 | Spark, Comet main, join filters, the backport builds of `q72-datafusion-joins.md` and two q72-only builds with a changed query text, each in a forward and a reverse order | q72, q95, q50 |
 | first runs | 128 | 2026-12-23, 16:41–21:10 | as above | q72, q95, q50 |
 | 103-query run | 128 | 2026-12-23 21:13 to 2026-12-24 04:28 | Spark, Comet main, join filters, Comet 1.2.0 | 103 |
 | 103-query run | 64 | 2026-12-24, 04:28–10:19 | as above | 103 |
@@ -147,7 +149,8 @@ A run's value is the mean of its JVMs' values. The last column is the largest ru
 
 ## Third timed pass against the first, inside one JVM
 
-Runs with three timed passes. n counts (JVM, query) pairs. Only the builds reported on these pages are listed.
+Runs with three timed passes. n counts (JVM, query) pairs. The table lists some of the builds; `analysis/order.py`
+prints all of them.
 
 | Slots | Build | n | Geometric mean of third / first, − 1 | Third slower |
 | --- | --- | ---: | ---: | ---: |

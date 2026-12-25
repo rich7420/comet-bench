@@ -25,6 +25,7 @@ Details are in `../docs/reproducibility.md`. Off-heap memory is 1 GiB per slot u
 | chunks | join filters + `patches/chunked-reservation.patch` (chunk 0 or 8 MiB) |
 | + release profile | the same source built with Comet's release profile (thin LTO, 1 codegen unit) |
 | + pool logging | the same build with `patches/pool-logging.patch`, which logs Spark's memory pool state (measurement only) |
+| + #27278, + #27278 + #27928 | the same build with our backport of DataFusion #27278, or of #27278 and #27928 (`q72-datafusion-joins.md`) |
 
 Arm codes, jar names and build details: `../docs/reproducibility.md`. What each patch does: `../patches/README.md`.
 
@@ -37,6 +38,7 @@ Arm codes, jar names and build details: `../docs/reproducibility.md`. What each 
 | [q14-xeon.md](q14-xeon.md) | Xeon | q14a and q14b allocation failures: error text, task sizes, interleaved runs with chunks |
 | [q14-threadripper.md](q14-threadripper.md) | Threadripper | q14a and q14b with pool logging, and off-heap 64, 63, 54 and 46 GiB |
 | [slots-threadripper.md](slots-threadripper.md) | Threadripper | 32 against 64 slots for Spark, join filters and chunks |
+| [q72-datafusion-joins.md](q72-datafusion-joins.md) | both | q72, q95 and q50: Comet main and join filters, each with and without DataFusion #27278 and #27278 + #27928 |
 | [build-profile-xeon.md](build-profile-xeon.md) | Xeon | `bench` against release profile for Comet main and chunks; Spark in a later session |
 | [build-profile-threadripper.md](build-profile-threadripper.md) | Threadripper | Q72 with the release profile for Comet main and join filters |
 | [timing-noise.md](timing-noise.md) | Xeon | Spread within a JVM, between JVMs of one session, warm-up against timed, across sessions |
