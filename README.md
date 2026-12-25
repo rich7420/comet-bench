@@ -119,6 +119,19 @@ timings, and end with `COMPLETE` only when every JVM finished, every check passe
 warm-up against timed, and across sessions). Read a per-query difference against that query's own noise, not against
 a fixed threshold. `results/README.md` lists what was measured.
 
+## Upstream issues and pull requests
+
+| Topic | apache/datafusion-comet | In this repository |
+| --- | --- | --- |
+| Unlocked read in `CometScalarSubquery.getSubquery` | issue [#8066](https://github.com/apache/datafusion-comet/issues/8066), fix [#8067](https://github.com/apache/datafusion-comet/pull/8067) | `repro/subquery-race/` |
+| Filters below a sort-merge join, before its sorts (Q72) | issue [#8070](https://github.com/apache/datafusion-comet/issues/8070), draft PR [#8068](https://github.com/apache/datafusion-comet/pull/8068) | `patches/join-filters.patch`, `results/q72-datafusion-joins.md` |
+| Asking Spark for memory in chunks | draft PR [#8069](https://github.com/apache/datafusion-comet/pull/8069), follows [#5383](https://github.com/apache/datafusion-comet/issues/5383) (closed as not planned) | `patches/chunked-reservation.patch`, `results/memory-manager-calls.md` |
+
+The pull requests are based on Comet main at `6cbd07f8d` (2026-12-22), not `d30f5a871`, so their diffs differ from
+the patches here. #8069 reads the chunk size from the Spark setting `spark.comet.exec.memoryPool.acquireChunkSize`
+(bytes, default 0) instead of the `COMET_MEMORY_CHUNK_BYTES` environment variable, and it writes no `COMETMEM` line.
+The results in this repository were measured with the patches in `patches/`.
+
 ## Limitations
 
 - Two hosts, Spark local mode only; no cluster, no network shuffle, no object storage.

@@ -1,7 +1,9 @@
 # Comet patches
 
 The patched builds in `results/` were made from apache/datafusion-comet commit
-`d30f5a871f09cad54f686d06963552253493fccc` (2026-12-19) and the patches in this folder. None of them is upstream.
+`d30f5a871f09cad54f686d06963552253493fccc` (2026-12-19) and the patches in this folder. None of them is merged
+upstream. The pull requests that carry join filters and chunks are listed in the main README ("Upstream issues and pull
+requests").
 The Java side of the join-filters and chunks jars also carried a Scala rule that is not published; it sits behind
 `spark.comet.exec.join.rangeFilter.enabled`, and every run set that setting to false. Build names, jar names and the
 Java side of each jar are listed in `docs/reproducibility.md` ("Comet builds").
@@ -22,6 +24,8 @@ Details from the code:
   Both inputs of the merge join must be blocking sorts over a scan, a shuffle read or an in-memory source.
 - `COMET_MEMORY_CHUNK_BYTES` is read once per process. Unset or 0 means chunk 0: every reservation change goes to
   Spark, as in unpatched Comet.
+  Draft PR apache/datafusion-comet#8069 replaces this environment variable with the Spark setting
+  `spark.comet.exec.memoryPool.acquireChunkSize` (bytes, default 0) and does not write the `COMETMEM` line below.
 - With either chunked patch, each manager writes one line to stderr when it is dropped, also with chunk 0. The line
   starts with `COMETMEM` and holds the task attempt id, the chunk size, its call counts and the time spent in calls
   to Spark.
