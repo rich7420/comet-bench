@@ -27,6 +27,10 @@ Details are in `../docs/reproducibility.md`. Off-heap memory is 1 GiB per slot u
 | + pool logging | the same build with `patches/pool-logging.patch`, which logs Spark's memory pool state (measurement only) |
 | + #27278, + #27278 + #27928 | the same build with our backport of DataFusion #27278, or of #27278 and #27928 (`q72-datafusion-joins.md`) |
 
+The two PR pages (`pr-8069-threadripper.md`, `pr-8068-threadripper.md`) use other builds: Comet at commit `6cbd07f8d`
+(not the `d30f5a871` Comet main above) and the pull requests' own commits, built with the release profile. Each page
+lists them.
+
 Arm codes, jar names and build details: `../docs/reproducibility.md`. What each patch does: `../patches/README.md`.
 
 ## Pages
@@ -41,6 +45,8 @@ Arm codes, jar names and build details: `../docs/reproducibility.md`. What each 
 | [q72-datafusion-joins.md](q72-datafusion-joins.md) | both | q72, q95 and q50: Comet main and join filters, each with and without DataFusion #27278 and #27278 + #27928 |
 | [build-profile-xeon.md](build-profile-xeon.md) | Xeon | `bench` against release profile for Comet main and chunks; Spark in a later session |
 | [build-profile-threadripper.md](build-profile-threadripper.md) | Threadripper | Q72 with the release profile for Comet main and join filters |
+| [pr-8069-threadripper.md](pr-8069-threadripper.md) | Threadripper | PR #8069 (chunked reservation) against main `6cbd07f8d`: six queries at 64 and 32 slots, calls into Spark's memory manager by consumer |
+| [pr-8068-threadripper.md](pr-8068-threadripper.md) | Threadripper | PR #8068 (join filters) against main `6cbd07f8d`: q72, q95 and q50 at 64 slots |
 | [timing-noise.md](timing-noise.md) | Xeon | Spread within a JVM, between JVMs of one session, warm-up against timed, across sessions |
 | [sf1000_tables.tsv](sf1000_tables.tsv) | both | Row counts and row-hash sums of the 16 SF1000 tables used by q72, q50 and q95 |
 

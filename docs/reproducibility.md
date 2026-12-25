@@ -99,8 +99,9 @@ The Xeon host (the 103-query runs and most interleaved runs, 2026-12-23 and 2026
 - Data and Spark scratch on a RAID0 of 16 local NVMe SSDs (375 GB each; 5.9 TB, ext4).
 - 64 slots = CPUs 0–63 (one thread on each of the 64 physical cores, both sockets); 128 slots = CPUs 0–127.
 
-The Threadripper host (the first SF1000 load, earlier SF1000 runs, and the runs from 2026-12-24 20:18 UTC to
-2026-12-25 01:02 UTC):
+The Threadripper host (the first SF1000 load, earlier SF1000 runs, the runs from 2026-12-24 20:18 UTC to
+2026-12-25 01:02 UTC, and the runs of `results/pr-8069-threadripper.md` and `results/pr-8068-threadripper.md`,
+2026-12-25 12:33 to 20:25 UTC):
 
 - AMD Ryzen Threadripper PRO 9975WX, 32 cores / 64 threads, 251 GiB memory.
 - 32 slots = one thread on each physical core; 64 slots adds the SMT siblings.

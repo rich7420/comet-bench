@@ -1,0 +1,368 @@
+diff --git a/native/core/src/execution/memory_pools/count_pool.rs b/native/core/src/execution/memory_pools/count_pool.rs
+new file mode 100644
+index 000000000..768fc4f63
+--- /dev/null
++++ b/native/core/src/execution/memory_pools/count_pool.rs
+@@ -0,0 +1,309 @@
++// Licensed to the Apache Software Foundation (ASF) under one
++// or more contributor license agreements.  See the NOTICE file
++// distributed with this work for additional information
++// regarding copyright ownership.  The ASF licenses this file
++// to you under the Apache License, Version 2.0 (the
++// "License"); you may not use this file except in compliance
++// with the License.  You may obtain a copy of the License at
++//
++//   http://www.apache.org/licenses/LICENSE-2.0
++//
++// Unless required by applicable law or agreed to in writing,
++// software distributed under the License is distributed on an
++// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
++// KIND, either express or implied.  See the License for the
++// specific language governing permissions and limitations
++// under the License.
++
++//! Measurement only, not for upstream: counts, per memory consumer, the pool calls of one plan and
++//! the JNI calls into Spark's memory manager made during them, and prints one `COMETCONS` line
++//! per plan when the plan drops its pool.
++
++use datafusion::common::Result;
++use datafusion::execution::memory_pool::{
++    MemoryConsumer, MemoryLimit, MemoryPool, MemoryReservation,
++};
++use parking_lot::Mutex;
++use std::cell::Cell;
++use std::collections::BTreeMap;
++use std::fmt;
++use std::sync::Arc;
++
++thread_local! {
++    static JNI_ACQUIRES: Cell<u64> = const { Cell::new(0) };
++    static JNI_RELEASES: Cell<u64> = const { Cell::new(0) };
++}
++
++pub(super) fn count_jni_acquire() {
++    JNI_ACQUIRES.with(|c| c.set(c.get() + 1));
++}
++
++pub(super) fn count_jni_release() {
++    JNI_RELEASES.with(|c| c.set(c.get() + 1));
++}
++
++fn jni_counts() -> (u64, u64) {
++    (
++        JNI_ACQUIRES.with(|c| c.get()),
++        JNI_RELEASES.with(|c| c.get()),
++    )
++}
++
++#[derive(Default)]
++struct Stat {
++    grows: u64,
++    shrinks: u64,
++    jni_acquires: u64,
++    jni_releases: u64,
++    grown_bytes: u64,
++    refused: u64,
++    zero: u64,
++    /// consumer id -> (grows, JNI acquires)
++    ids: BTreeMap<usize, (u64, u64)>,
++}
++
++enum Call {
++    Grow(usize),
++    Refused(usize),
++    Shrink(usize),
++}
++
++pub(super) struct CountingPool {
++    inner: Arc<dyn MemoryPool>,
++    task_attempt_id: i64,
++    chunk: usize,
++    stats: Mutex<BTreeMap<String, Stat>>,
++}
++
++impl CountingPool {
++    pub(super) fn new(inner: Arc<dyn MemoryPool>, task_attempt_id: i64, chunk: usize) -> Self {
++        Self {
++            inner,
++            task_attempt_id,
++            chunk,
++            stats: Mutex::new(BTreeMap::new()),
++        }
++    }
++
++    fn record(&self, reservation: &MemoryReservation, call: Call, before: (u64, u64)) {
++        let after = jni_counts();
++        let acquires = after.0 - before.0;
++        let name = reservation.consumer().name();
++        let kind = name
++            .split(['[', '(', '#'])
++            .next()
++            .unwrap_or(name)
++            .trim()
++            .to_string();
++        let mut stats = self.stats.lock();
++        let stat = stats.entry(kind).or_default();
++        let id = stat.ids.entry(reservation.consumer().id()).or_default();
++        match call {
++            Call::Grow(0) | Call::Refused(0) | Call::Shrink(0) => stat.zero += 1,
++            Call::Grow(bytes) => {
++                stat.grows += 1;
++                stat.grown_bytes += bytes as u64;
++                id.0 += 1;
++            }
++            Call::Refused(_) => stat.refused += 1,
++            Call::Shrink(_) => stat.shrinks += 1,
++        }
++        id.1 += acquires;
++        stat.jni_acquires += acquires;
++        stat.jni_releases += after.1 - before.1;
++    }
++}
++
++impl Drop for CountingPool {
++    fn drop(&mut self) {
++        let stats = self.stats.lock();
++        let consumers: BTreeMap<&str, serde_json::Value> = stats
++            .iter()
++            .map(|(kind, s)| {
++                (
++                    kind.as_str(),
++                    serde_json::json!([
++                        s.grows,
++                        s.shrinks,
++                        s.jni_acquires,
++                        s.jni_releases,
++                        s.grown_bytes,
++                        s.ids.len(),
++                        s.refused,
++                        s.zero
++                    ]),
++                )
++            })
++            .collect();
++        let mut top: Vec<(u64, u64, usize, &str)> = stats
++            .iter()
++            .flat_map(|(kind, s)| {
++                s.ids
++                    .iter()
++                    .map(move |(id, (grows, acquires))| (*acquires, *grows, *id, kind.as_str()))
++            })
++            .collect();
++        top.sort_by(|a, b| b.cmp(a));
++        top.truncate(5);
++        let top: Vec<serde_json::Value> = top
++            .into_iter()
++            .map(|(acquires, grows, id, kind)| serde_json::json!([kind, id, acquires, grows]))
++            .collect();
++        let line = format!(
++            "COMETCONS {}\n",
++            serde_json::json!({
++                "end_ms": std::time::SystemTime::now()
++                    .duration_since(std::time::UNIX_EPOCH)
++                    .map(|d| d.as_millis() as u64)
++                    .unwrap_or(0),
++                "task": self.task_attempt_id,
++                "chunk": self.chunk,
++                "consumers": consumers,
++                "top": top,
++            })
++        );
++        let _ = std::io::Write::write_all(&mut std::io::stderr(), line.as_bytes());
++    }
++}
++
++impl fmt::Debug for CountingPool {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        f.debug_struct("CountingPool")
++            .field("inner", &self.inner)
++            .finish()
++    }
++}
++
++impl fmt::Display for CountingPool {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        fmt::Display::fmt(&self.inner, f)
++    }
++}
++
++impl MemoryPool for CountingPool {
++    fn name(&self) -> &str {
++        self.inner.name()
++    }
++
++    fn register(&self, consumer: &MemoryConsumer) {
++        self.inner.register(consumer)
++    }
++
++    fn unregister(&self, consumer: &MemoryConsumer) {
++        self.inner.unregister(consumer)
++    }
++
++    fn grow(&self, reservation: &MemoryReservation, additional: usize) {
++        let before = jni_counts();
++        self.inner.grow(reservation, additional);
++        self.record(reservation, Call::Grow(additional), before);
++    }
++
++    fn shrink(&self, reservation: &MemoryReservation, shrink: usize) {
++        let before = jni_counts();
++        self.inner.shrink(reservation, shrink);
++        self.record(reservation, Call::Shrink(shrink), before);
++    }
++
++    fn try_grow(&self, reservation: &MemoryReservation, additional: usize) -> Result<()> {
++        let before = jni_counts();
++        let result = self.inner.try_grow(reservation, additional);
++        let call = match result {
++            Ok(()) => Call::Grow(additional),
++            Err(_) => Call::Refused(additional),
++        };
++        self.record(reservation, call, before);
++        result
++    }
++
++    fn reserved(&self) -> usize {
++        self.inner.reserved()
++    }
++
++    fn memory_limit(&self) -> MemoryLimit {
++        self.inner.memory_limit()
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use datafusion::common::DataFusionError;
++    use std::sync::atomic::{AtomicUsize, Ordering};
++
++    /// Grants up to `limit` bytes and makes one counted JNI acquire per non-zero grow.
++    #[derive(Debug)]
++    struct Inner {
++        used: AtomicUsize,
++        limit: usize,
++    }
++
++    impl fmt::Display for Inner {
++        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++            write!(f, "inner")
++        }
++    }
++
++    impl MemoryPool for Inner {
++        fn name(&self) -> &str {
++            "inner"
++        }
++        fn grow(&self, _: &MemoryReservation, additional: usize) {
++            if additional > 0 {
++                count_jni_acquire();
++            }
++            self.used.fetch_add(additional, Ordering::SeqCst);
++        }
++        fn shrink(&self, _: &MemoryReservation, shrink: usize) {
++            count_jni_release();
++            self.used.fetch_sub(shrink, Ordering::SeqCst);
++        }
++        fn try_grow(&self, r: &MemoryReservation, additional: usize) -> Result<()> {
++            if self.used.load(Ordering::SeqCst) + additional > self.limit {
++                count_jni_acquire();
++                return Err(DataFusionError::ResourcesExhausted("no".into()));
++            }
++            self.grow(r, additional);
++            Ok(())
++        }
++        fn reserved(&self) -> usize {
++            self.used.load(Ordering::SeqCst)
++        }
++    }
++
++    #[test]
++    fn counts_per_kind_and_consumer() {
++        let pool: Arc<dyn MemoryPool> = Arc::new(CountingPool::new(
++            Arc::new(Inner {
++                used: AtomicUsize::new(0),
++                limit: 100,
++            }),
++            7,
++            0,
++        ));
++        let counting = pool.downcast_ref::<CountingPool>().unwrap();
++        let a = MemoryConsumer::new("ExternalSorter[0]").register(&pool);
++        let b = MemoryConsumer::new("ExternalSorter[0]").register(&pool);
++        let c = MemoryConsumer::new("HashJoinInput[0]").register(&pool);
++        a.grow(10);
++        a.try_grow(20).unwrap();
++        b.try_grow(500).unwrap_err();
++        b.try_grow(0).unwrap();
++        c.grow(5);
++        a.shrink(30);
++        let stats = counting.stats.lock();
++        let s = &stats["ExternalSorter"];
++        assert_eq!(
++            (s.grows, s.shrinks, s.refused, s.zero, s.grown_bytes),
++            (2, 1, 1, 1, 30)
++        );
++        assert_eq!((s.jni_acquires, s.jni_releases), (3, 1));
++        assert_eq!(s.ids.len(), 2);
++        assert_eq!(s.ids[&a.consumer().id()], (2, 2));
++        assert_eq!(s.ids[&b.consumer().id()], (0, 1));
++        let h = &stats["HashJoinInput"];
++        assert_eq!((h.grows, h.jni_acquires, h.ids.len()), (1, 1, 1));
++        drop(stats);
++        c.free();
++    }
++}
+diff --git a/native/core/src/execution/memory_pools/mod.rs b/native/core/src/execution/memory_pools/mod.rs
+index 97c52bae1..e4562b527 100644
+--- a/native/core/src/execution/memory_pools/mod.rs
++++ b/native/core/src/execution/memory_pools/mod.rs
+@@ -16,6 +16,7 @@
+ // under the License.
+ 
+ mod config;
++mod count_pool;
+ mod fair_pool;
+ pub mod logging_pool;
+ mod plan_pool;
+@@ -48,13 +49,18 @@ pub(crate) fn create_memory_pool(
+     comet_task_memory_manager: Arc<Global<JObject<'static>>>,
+     task_attempt_id: i64,
+ ) -> Arc<dyn MemoryPool> {
+-    create_executor_pool(memory_pool_config, task_attempt_id, || {
++    let pool = create_executor_pool(memory_pool_config, task_attempt_id, || {
+         SparkMemory::new(
+             comet_task_memory_manager,
+             task_attempt_id,
+             memory_pool_config.acquire_chunk_size,
+         )
+-    })
++    });
++    Arc::new(count_pool::CountingPool::new(
++        pool,
++        task_attempt_id,
++        memory_pool_config.acquire_chunk_size,
++    ))
+ }
+ 
+ /// Creates the pool that [`create_memory_pool`] does, counting the task among the tasks of this
+diff --git a/native/core/src/execution/memory_pools/spark_memory.rs b/native/core/src/execution/memory_pools/spark_memory.rs
+index 49f65b6eb..46367d97a 100644
+--- a/native/core/src/execution/memory_pools/spark_memory.rs
++++ b/native/core/src/execution/memory_pools/spark_memory.rs
+@@ -181,6 +181,7 @@ pub(super) struct JniMemoryManager(Arc<Global<JObject<'static>>>);
+ 
+ impl SparkMemoryManager for JniMemoryManager {
+     fn acquire(&self, size: usize) -> CometResult<i64> {
++        super::count_pool::count_jni_acquire();
+         let handle = self.0.as_obj();
+         JVMClasses::with_env(|env| unsafe {
+             jni_call!(env,
+@@ -189,6 +190,7 @@ impl SparkMemoryManager for JniMemoryManager {
+     }
+ 
+     fn release(&self, size: usize) -> CometResult<()> {
++        super::count_pool::count_jni_release();
+         let handle = self.0.as_obj();
+         JVMClasses::with_env(|env| unsafe {
+             jni_call!(env, comet_task_memory_manager(handle).release_memory(size as i64) -> ())
