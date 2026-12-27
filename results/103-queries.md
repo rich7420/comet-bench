@@ -1,7 +1,8 @@
 # 103 queries on the Xeon host, 64 and 128 slots
 
 Facts only. Times are seconds of wall time from `spark.sql` to the end of `collect()`. Percentages are ratio − 1.
-Dates and times are UTC.
+Dates and times are UTC. The warm-up and timed passes of the 103-query runs and of the chunks v1 runs, with each
+pass's result, are in `103-queries-times.tsv`.
 
 ## Setup
 

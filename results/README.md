@@ -48,6 +48,8 @@ Arm codes, jar names and build details: `../docs/reproducibility.md`. What each 
 | [pr-8069-threadripper.md](pr-8069-threadripper.md) | Threadripper | PR #8069 (chunked reservation) against main `6cbd07f8d`: six queries at 64 and 32 slots, calls into Spark's memory manager by consumer |
 | [pr-8068-threadripper.md](pr-8068-threadripper.md) | Threadripper | PR #8068 (join filters) against main `6cbd07f8d`: q72, q95 and q50 at 64 slots |
 | [timing-noise.md](timing-noise.md) | Xeon | Spread within a JVM, between JVMs of one session, warm-up against timed, across sessions |
+| [103-queries-times.tsv](103-queries-times.tsv) | Xeon | Warm-up and timed pass of every query in `103-queries.md`, with each pass's result |
+| [q72-xeon-passes.tsv](q72-xeon-passes.tsv) | Xeon | Every pass of the q72, q95 and q50 runs on the Xeon host in `q72-datafusion-joins.md` |
 | [sf1000_tables.tsv](sf1000_tables.tsv) | both | Row counts and row-hash sums of the 16 SF1000 tables used by q72, q50 and q95 |
 
 The small repros in `../repro/` have their own README files.

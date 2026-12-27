@@ -28,7 +28,8 @@ Shuffle partitions 1,024, off-heap 1 GiB per slot.
 
 Each build ran in one new JVM per order, forward and then reverse. One warm-up and three timed passes per query. A
 value is the median of the three timed passes, written forward / reverse. Each run also had two builds that ran only
-q72, with a changed query text, one JVM per order. They are left out here.
+q72, with a changed query text, one JVM per order. They are left out of the tables below. Every pass of the Xeon
+runs, those two builds included, is in `q72-xeon-passes.tsv`.
 
 ## Xeon host, 64 slots (2026-12-23, 10:47–16:40)
 

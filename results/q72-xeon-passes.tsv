@@ -1,0 +1,377 @@
+# Every pass of the q72, q95 and q50 runs on the Xeon host in q72-datafusion-joins.md (SF1000, 64 and 128 slots),
+# from the JVMs that finished. The JVMs that failed and were rerun logged no passes; which rows come from reruns, and
+# other notes on these runs, are in q72-datafusion-joins.md. order: the forward or reverse JVM. pass: warm-up, or
+# timed pass 1, 2 or 3. seconds: wall time, as the harness recorded it. equals_spark: yes when the ordered, multiset
+# and numeric checks (../docs/method.md, interleaved checks) against the reference all passed. The reference is
+# timed pass 1 of the forward Spark JVM at the same slot count, so that row is yes by definition. The two SQL bound
+# builds ran only q72, with `and inv_quantity_on_hand < (select max(cs_quantity) from catalog_sales)` added after
+# `and inv_quantity_on_hand < cs_quantity`.
+slots	order	build	query	pass	seconds	equals_spark
+64	forward	Spark	q72	warm-up	58.915864095999495	yes
+64	forward	Spark	q72	1	46.50826820899965	yes
+64	forward	Spark	q72	2	50.30780928900094	yes
+64	forward	Spark	q72	3	47.07831158600129	yes
+64	forward	Spark	q95	warm-up	76.76735712000118	yes
+64	forward	Spark	q95	1	68.39512399299929	yes
+64	forward	Spark	q95	2	71.7555749940002	yes
+64	forward	Spark	q95	3	73.08435085999918	yes
+64	forward	Spark	q50	warm-up	61.84327397299967	yes
+64	forward	Spark	q50	1	63.14721605699924	yes
+64	forward	Spark	q50	2	60.657000881001295	yes
+64	forward	Spark	q50	3	63.98896756800059	yes
+64	forward	Comet main	q72	warm-up	105.01626714500162	yes
+64	forward	Comet main	q72	1	96.27582218799944	yes
+64	forward	Comet main	q72	2	95.60412733000157	yes
+64	forward	Comet main	q72	3	98.88579401599964	yes
+64	forward	Comet main	q95	warm-up	53.96589884400055	yes
+64	forward	Comet main	q95	1	48.10304443399946	yes
+64	forward	Comet main	q95	2	48.943281005000244	yes
+64	forward	Comet main	q95	3	61.68039960399983	yes
+64	forward	Comet main	q50	warm-up	47.56040434700117	yes
+64	forward	Comet main	q50	1	46.85554938799942	yes
+64	forward	Comet main	q50	2	46.90750828500131	yes
+64	forward	Comet main	q50	3	56.58991646499999	yes
+64	forward	+ #27278	q72	warm-up	76.63965899499999	yes
+64	forward	+ #27278	q72	1	67.32574611500058	yes
+64	forward	+ #27278	q72	2	66.76479096500043	yes
+64	forward	+ #27278	q72	3	66.56533838799987	yes
+64	forward	+ #27278	q95	warm-up	59.60025169999972	yes
+64	forward	+ #27278	q95	1	46.637751080999806	yes
+64	forward	+ #27278	q95	2	47.53543270599948	yes
+64	forward	+ #27278	q95	3	47.71338776800076	yes
+64	forward	+ #27278	q50	warm-up	48.44813682899985	yes
+64	forward	+ #27278	q50	1	46.852354733999164	yes
+64	forward	+ #27278	q50	2	47.98700439300046	yes
+64	forward	+ #27278	q50	3	47.00435892399946	yes
+64	forward	join filters	q72	warm-up	41.696471167999334	yes
+64	forward	join filters	q72	1	35.951446460001534	yes
+64	forward	join filters	q72	2	36.447013499000604	yes
+64	forward	join filters	q72	3	36.16251897700022	yes
+64	forward	join filters	q95	warm-up	55.0275946239999	yes
+64	forward	join filters	q95	1	48.110358894000456	yes
+64	forward	join filters	q95	2	48.61959587899946	yes
+64	forward	join filters	q95	3	57.04646650500035	yes
+64	forward	join filters	q50	warm-up	51.77145636399837	yes
+64	forward	join filters	q50	1	46.72063200699995	yes
+64	forward	join filters	q50	2	48.26792392400057	yes
+64	forward	join filters	q50	3	59.48937293200106	yes
+64	forward	join filters + SQL bound	q72	warm-up	35.99792786599937	yes
+64	forward	join filters + SQL bound	q72	1	38.68059909099975	yes
+64	forward	join filters + SQL bound	q72	2	34.568537653998646	yes
+64	forward	join filters + SQL bound	q72	3	33.02923769900008	yes
+64	forward	join filters + #27278	q72	warm-up	44.54024105600001	yes
+64	forward	join filters + #27278	q72	1	35.628780648999964	yes
+64	forward	join filters + #27278	q72	2	36.91725057700023	yes
+64	forward	join filters + #27278	q72	3	36.43025203599973	yes
+64	forward	join filters + #27278	q95	warm-up	62.93792044700058	yes
+64	forward	join filters + #27278	q95	1	48.011022351000065	yes
+64	forward	join filters + #27278	q95	2	48.508679952999955	yes
+64	forward	join filters + #27278	q95	3	58.16587897200043	yes
+64	forward	join filters + #27278	q50	warm-up	51.850785951000944	yes
+64	forward	join filters + #27278	q50	1	47.70784210900092	yes
+64	forward	join filters + #27278	q50	2	53.17784571999982	yes
+64	forward	join filters + #27278	q50	3	51.45928482300042	yes
+64	forward	join filters + #27278 + SQL bound	q72	warm-up	36.640415703001054	yes
+64	forward	join filters + #27278 + SQL bound	q72	1	32.81047805599883	yes
+64	forward	join filters + #27278 + SQL bound	q72	2	33.61928213700048	yes
+64	forward	join filters + #27278 + SQL bound	q72	3	33.63505423499919	yes
+64	forward	+ #27278 + #27928	q72	warm-up	62.36623581499953	yes
+64	forward	+ #27278 + #27928	q72	1	55.000750230999984	yes
+64	forward	+ #27278 + #27928	q72	2	54.204434013001446	yes
+64	forward	+ #27278 + #27928	q72	3	54.42675432500073	yes
+64	forward	+ #27278 + #27928	q95	warm-up	56.71257409699865	yes
+64	forward	+ #27278 + #27928	q95	1	44.76380341499862	yes
+64	forward	+ #27278 + #27928	q95	2	50.489092157000414	yes
+64	forward	+ #27278 + #27928	q95	3	45.54846762099987	yes
+64	forward	+ #27278 + #27928	q50	warm-up	53.70734559500124	yes
+64	forward	+ #27278 + #27928	q50	1	48.758237988000474	yes
+64	forward	+ #27278 + #27928	q50	2	49.63126013800138	yes
+64	forward	+ #27278 + #27928	q50	3	47.64280480799971	yes
+64	forward	join filters + #27278 + #27928	q72	warm-up	42.05626975100131	yes
+64	forward	join filters + #27278 + #27928	q72	1	35.80571607799902	yes
+64	forward	join filters + #27278 + #27928	q72	2	35.358794782001496	yes
+64	forward	join filters + #27278 + #27928	q72	3	35.80952312299996	yes
+64	forward	join filters + #27278 + #27928	q95	warm-up	59.24665013699996	yes
+64	forward	join filters + #27278 + #27928	q95	1	48.59098695399916	yes
+64	forward	join filters + #27278 + #27928	q95	2	45.652503526000146	yes
+64	forward	join filters + #27278 + #27928	q95	3	47.836312314999304	yes
+64	forward	join filters + #27278 + #27928	q50	warm-up	47.47100729200065	yes
+64	forward	join filters + #27278 + #27928	q50	1	48.939158600000155	yes
+64	forward	join filters + #27278 + #27928	q50	2	46.71068369400018	yes
+64	forward	join filters + #27278 + #27928	q50	3	47.914120344001276	yes
+64	reverse	Spark	q72	warm-up	57.59057129900248	yes
+64	reverse	Spark	q72	1	47.02266302600037	yes
+64	reverse	Spark	q72	2	47.416949861999456	yes
+64	reverse	Spark	q72	3	46.651185909999185	yes
+64	reverse	Spark	q95	warm-up	68.4665309330012	yes
+64	reverse	Spark	q95	1	71.75169101199936	yes
+64	reverse	Spark	q95	2	67.8641513720031	yes
+64	reverse	Spark	q95	3	71.54331180200097	yes
+64	reverse	Spark	q50	warm-up	62.26779078199979	yes
+64	reverse	Spark	q50	1	60.207527173002745	yes
+64	reverse	Spark	q50	2	62.36315208800079	yes
+64	reverse	Spark	q50	3	60.5530036750024	yes
+64	reverse	Comet main	q72	warm-up	105.79142815700106	yes
+64	reverse	Comet main	q72	1	95.54435340000055	yes
+64	reverse	Comet main	q72	2	94.9312545119974	yes
+64	reverse	Comet main	q72	3	95.90216051099924	yes
+64	reverse	Comet main	q95	warm-up	50.922367880997626	yes
+64	reverse	Comet main	q95	1	46.539599310002814	yes
+64	reverse	Comet main	q95	2	48.41429782100022	yes
+64	reverse	Comet main	q95	3	46.69629422500293	yes
+64	reverse	Comet main	q50	warm-up	47.661548289001075	yes
+64	reverse	Comet main	q50	1	46.78343351700096	yes
+64	reverse	Comet main	q50	2	47.13425408700277	yes
+64	reverse	Comet main	q50	3	46.966384232000564	yes
+64	reverse	+ #27278	q72	warm-up	75.06287113700091	yes
+64	reverse	+ #27278	q72	1	68.5123344019994	yes
+64	reverse	+ #27278	q72	2	68.95573304799836	yes
+64	reverse	+ #27278	q72	3	67.47081467200042	yes
+64	reverse	+ #27278	q95	warm-up	60.679149003997736	yes
+64	reverse	+ #27278	q95	1	49.226165277999826	yes
+64	reverse	+ #27278	q95	2	48.905716585002665	yes
+64	reverse	+ #27278	q95	3	47.842912658001296	yes
+64	reverse	+ #27278	q50	warm-up	50.23302010599946	yes
+64	reverse	+ #27278	q50	1	49.1033184730004	yes
+64	reverse	+ #27278	q50	2	48.41374982799971	yes
+64	reverse	+ #27278	q50	3	48.7586727980015	yes
+64	reverse	join filters	q72	warm-up	41.91463125899827	yes
+64	reverse	join filters	q72	1	39.84664473700104	yes
+64	reverse	join filters	q72	2	35.36600682000062	yes
+64	reverse	join filters	q72	3	35.90986941299707	yes
+64	reverse	join filters	q95	warm-up	79.12785859699943	yes
+64	reverse	join filters	q95	1	46.503212837997125	yes
+64	reverse	join filters	q95	2	46.428032304000226	yes
+64	reverse	join filters	q95	3	47.60392353000134	yes
+64	reverse	join filters	q50	warm-up	56.39888274199984	yes
+64	reverse	join filters	q50	1	47.87874594499954	yes
+64	reverse	join filters	q50	2	47.32771876100014	yes
+64	reverse	join filters	q50	3	48.07195880600193	yes
+64	reverse	join filters + SQL bound	q72	warm-up	37.08725943199897	yes
+64	reverse	join filters + SQL bound	q72	1	34.9484997139989	yes
+64	reverse	join filters + SQL bound	q72	2	34.08448285399936	yes
+64	reverse	join filters + SQL bound	q72	3	32.19294590000209	yes
+64	reverse	join filters + #27278	q72	warm-up	40.48174653400201	yes
+64	reverse	join filters + #27278	q72	1	35.41032536499915	yes
+64	reverse	join filters + #27278	q72	2	35.25074853499973	yes
+64	reverse	join filters + #27278	q72	3	34.732472624000366	yes
+64	reverse	join filters + #27278	q95	warm-up	78.09774958499838	yes
+64	reverse	join filters + #27278	q95	1	48.219011149001744	yes
+64	reverse	join filters + #27278	q95	2	47.55788210300307	yes
+64	reverse	join filters + #27278	q95	3	46.51266650499747	yes
+64	reverse	join filters + #27278	q50	warm-up	54.195716378002544	yes
+64	reverse	join filters + #27278	q50	1	47.41370313600055	yes
+64	reverse	join filters + #27278	q50	2	46.53881012400234	yes
+64	reverse	join filters + #27278	q50	3	46.28095260199916	yes
+64	reverse	join filters + #27278 + SQL bound	q72	warm-up	35.22577501699925	yes
+64	reverse	join filters + #27278 + SQL bound	q72	1	36.799492280002596	yes
+64	reverse	join filters + #27278 + SQL bound	q72	2	35.852089719002834	yes
+64	reverse	join filters + #27278 + SQL bound	q72	3	33.57184558500012	yes
+64	reverse	+ #27278 + #27928	q72	warm-up	61.60671201799778	yes
+64	reverse	+ #27278 + #27928	q72	1	53.799186655000085	yes
+64	reverse	+ #27278 + #27928	q72	2	54.11558386600154	yes
+64	reverse	+ #27278 + #27928	q72	3	54.983368074998	yes
+64	reverse	+ #27278 + #27928	q95	warm-up	57.23564443500072	yes
+64	reverse	+ #27278 + #27928	q95	1	47.365104075997806	yes
+64	reverse	+ #27278 + #27928	q95	2	46.594022992001555	yes
+64	reverse	+ #27278 + #27928	q95	3	50.62107069299964	yes
+64	reverse	+ #27278 + #27928	q50	warm-up	49.76676190100261	yes
+64	reverse	+ #27278 + #27928	q50	1	50.13315440799852	yes
+64	reverse	+ #27278 + #27928	q50	2	49.655202366000594	yes
+64	reverse	+ #27278 + #27928	q50	3	51.40931390900005	yes
+64	reverse	join filters + #27278 + #27928	q72	warm-up	42.58812795800259	yes
+64	reverse	join filters + #27278 + #27928	q72	1	35.298440680002386	yes
+64	reverse	join filters + #27278 + #27928	q72	2	36.10982408700147	yes
+64	reverse	join filters + #27278 + #27928	q72	3	34.795197404000646	yes
+64	reverse	join filters + #27278 + #27928	q95	warm-up	57.104945813000086	yes
+64	reverse	join filters + #27278 + #27928	q95	1	48.69871027100089	yes
+64	reverse	join filters + #27278 + #27928	q95	2	50.185543984000105	yes
+64	reverse	join filters + #27278 + #27928	q95	3	48.94160627399833	yes
+64	reverse	join filters + #27278 + #27928	q50	warm-up	51.767964302998735	yes
+64	reverse	join filters + #27278 + #27928	q50	1	51.30445775800035	yes
+64	reverse	join filters + #27278 + #27928	q50	2	49.45918548800182	yes
+64	reverse	join filters + #27278 + #27928	q50	3	49.89716519899957	yes
+128	forward	Spark	q72	warm-up	52.87631275899912	yes
+128	forward	Spark	q72	1	47.913365948996216	yes
+128	forward	Spark	q72	2	45.91689528399729	yes
+128	forward	Spark	q72	3	45.34259044400096	yes
+128	forward	Spark	q95	warm-up	70.38223241699961	yes
+128	forward	Spark	q95	1	71.40369925399864	yes
+128	forward	Spark	q95	2	71.72805023999535	yes
+128	forward	Spark	q95	3	72.0722128540001	yes
+128	forward	Spark	q50	warm-up	59.497995801004436	yes
+128	forward	Spark	q50	1	61.35082074100501	yes
+128	forward	Spark	q50	2	62.63588463199994	yes
+128	forward	Spark	q50	3	59.83841414800554	yes
+128	forward	Comet main	q72	warm-up	103.95990387599886	yes
+128	forward	Comet main	q72	1	104.60399803400651	yes
+128	forward	Comet main	q72	2	96.50349335400097	yes
+128	forward	Comet main	q72	3	96.04866159199446	yes
+128	forward	Comet main	q95	warm-up	117.77968554200197	yes
+128	forward	Comet main	q95	1	80.11969900300028	yes
+128	forward	Comet main	q95	2	70.42579039200064	yes
+128	forward	Comet main	q95	3	74.31070352000097	yes
+128	forward	Comet main	q50	warm-up	94.32108310799958	yes
+128	forward	Comet main	q50	1	86.84864871599711	yes
+128	forward	Comet main	q50	2	82.98091556600411	yes
+128	forward	Comet main	q50	3	75.50280278900027	yes
+128	forward	+ #27278	q72	warm-up	81.41414539400284	yes
+128	forward	+ #27278	q72	1	74.19200276099582	yes
+128	forward	+ #27278	q72	2	72.4126316260008	yes
+128	forward	+ #27278	q72	3	71.58194661999732	yes
+128	forward	+ #27278	q95	warm-up	100.53605783799867	yes
+128	forward	+ #27278	q95	1	91.47868124500383	yes
+128	forward	+ #27278	q95	2	68.73078911800258	yes
+128	forward	+ #27278	q95	3	69.49911574299767	yes
+128	forward	+ #27278	q50	warm-up	79.09924142700038	yes
+128	forward	+ #27278	q50	1	94.28461839300144	yes
+128	forward	+ #27278	q50	2	74.72256285500043	yes
+128	forward	+ #27278	q50	3	77.63849122299871	yes
+128	forward	join filters	q72	warm-up	49.326602336994256	yes
+128	forward	join filters	q72	1	49.86579239600542	yes
+128	forward	join filters	q72	2	46.209817375995044	yes
+128	forward	join filters	q72	3	47.39135083000292	yes
+128	forward	join filters	q95	warm-up	107.00927237299766	yes
+128	forward	join filters	q95	1	98.24902231099986	yes
+128	forward	join filters	q95	2	108.03450190700096	yes
+128	forward	join filters	q95	3	110.12994843300112	yes
+128	forward	join filters	q50	warm-up	88.1573575729999	yes
+128	forward	join filters	q50	1	90.30841624999448	yes
+128	forward	join filters	q50	2	112.90408497200406	yes
+128	forward	join filters	q50	3	87.61493067400443	yes
+128	forward	join filters + SQL bound	q72	warm-up	44.73878030799824	yes
+128	forward	join filters + SQL bound	q72	1	51.06253488999937	yes
+128	forward	join filters + SQL bound	q72	2	54.62015472400526	yes
+128	forward	join filters + SQL bound	q72	3	45.57526102400152	yes
+128	forward	join filters + #27278	q72	warm-up	53.00679295900045	yes
+128	forward	join filters + #27278	q72	1	54.33918253500451	yes
+128	forward	join filters + #27278	q72	2	42.73458282700449	yes
+128	forward	join filters + #27278	q72	3	45.32727493299899	yes
+128	forward	join filters + #27278	q95	warm-up	130.88222195999697	yes
+128	forward	join filters + #27278	q95	1	97.6000479170034	yes
+128	forward	join filters + #27278	q95	2	75.0590201590021	yes
+128	forward	join filters + #27278	q95	3	77.6321022129996	yes
+128	forward	join filters + #27278	q50	warm-up	110.74516567499813	yes
+128	forward	join filters + #27278	q50	1	86.4722268369951	yes
+128	forward	join filters + #27278	q50	2	79.87568469999678	yes
+128	forward	join filters + #27278	q50	3	77.90094010699977	yes
+128	forward	join filters + #27278 + SQL bound	q72	warm-up	44.23269041500316	yes
+128	forward	join filters + #27278 + SQL bound	q72	1	46.73783248800464	yes
+128	forward	join filters + #27278 + SQL bound	q72	2	46.44222673300101	yes
+128	forward	join filters + #27278 + SQL bound	q72	3	49.69079155699728	yes
+128	forward	+ #27278 + #27928	q72	warm-up	65.51832948599622	yes
+128	forward	+ #27278 + #27928	q72	1	63.93468256900087	yes
+128	forward	+ #27278 + #27928	q72	2	60.41611346400168	yes
+128	forward	+ #27278 + #27928	q72	3	63.519315212004585	yes
+128	forward	+ #27278 + #27928	q95	warm-up	109.73332419600047	yes
+128	forward	+ #27278 + #27928	q95	1	77.51532183800009	yes
+128	forward	+ #27278 + #27928	q95	2	104.62659539799643	yes
+128	forward	+ #27278 + #27928	q95	3	101.85250147800252	yes
+128	forward	+ #27278 + #27928	q50	warm-up	79.75579119999747	yes
+128	forward	+ #27278 + #27928	q50	1	78.59013966900238	yes
+128	forward	+ #27278 + #27928	q50	2	100.7414492809985	yes
+128	forward	+ #27278 + #27928	q50	3	85.04778138300026	yes
+128	forward	join filters + #27278 + #27928	q72	warm-up	51.92580063299829	yes
+128	forward	join filters + #27278 + #27928	q72	1	59.59708224199858	yes
+128	forward	join filters + #27278 + #27928	q72	2	49.003933705003874	yes
+128	forward	join filters + #27278 + #27928	q72	3	59.543063820994576	yes
+128	forward	join filters + #27278 + #27928	q95	warm-up	93.67935336099617	yes
+128	forward	join filters + #27278 + #27928	q95	1	123.89250788500067	yes
+128	forward	join filters + #27278 + #27928	q95	2	119.68390025099507	yes
+128	forward	join filters + #27278 + #27928	q95	3	98.53263813599915	yes
+128	forward	join filters + #27278 + #27928	q50	warm-up	89.82140457400237	yes
+128	forward	join filters + #27278 + #27928	q50	1	91.30259144699812	yes
+128	forward	join filters + #27278 + #27928	q50	2	103.68533241200203	yes
+128	forward	join filters + #27278 + #27928	q50	3	88.73066144600307	yes
+128	reverse	Spark	q72	warm-up	57.86654302299576	yes
+128	reverse	Spark	q72	1	47.16462016500009	yes
+128	reverse	Spark	q72	2	45.173532759996306	yes
+128	reverse	Spark	q72	3	44.72322530800011	yes
+128	reverse	Spark	q95	warm-up	75.2322148969979	yes
+128	reverse	Spark	q95	1	65.91063829299674	yes
+128	reverse	Spark	q95	2	67.29226462299994	yes
+128	reverse	Spark	q95	3	73.13329991899809	yes
+128	reverse	Spark	q50	warm-up	60.396727072999056	yes
+128	reverse	Spark	q50	1	64.2517895810015	yes
+128	reverse	Spark	q50	2	61.96352845100046	yes
+128	reverse	Spark	q50	3	63.08955193699512	yes
+128	reverse	Comet main	q72	warm-up	115.65013107999403	yes
+128	reverse	Comet main	q72	1	94.93676700099604	yes
+128	reverse	Comet main	q72	2	96.65969669899641	yes
+128	reverse	Comet main	q72	3	97.5915121040016	yes
+128	reverse	Comet main	q95	warm-up	123.53157611299685	yes
+128	reverse	Comet main	q95	1	90.32972063399939	yes
+128	reverse	Comet main	q95	2	76.24877968600049	yes
+128	reverse	Comet main	q95	3	83.18041660900053	yes
+128	reverse	Comet main	q50	warm-up	93.27070117500261	yes
+128	reverse	Comet main	q50	1	81.28629506599827	yes
+128	reverse	Comet main	q50	2	73.04446165099944	yes
+128	reverse	Comet main	q50	3	83.39927055899898	yes
+128	reverse	+ #27278	q72	warm-up	78.60557727500418	yes
+128	reverse	+ #27278	q72	1	70.05161440200027	yes
+128	reverse	+ #27278	q72	2	75.43746581799496	yes
+128	reverse	+ #27278	q72	3	73.00646242100629	yes
+128	reverse	+ #27278	q95	warm-up	106.2816234829952	yes
+128	reverse	+ #27278	q95	1	95.01255351099826	yes
+128	reverse	+ #27278	q95	2	86.14493542800483	yes
+128	reverse	+ #27278	q95	3	71.93750129100226	yes
+128	reverse	+ #27278	q50	warm-up	83.82293129800382	yes
+128	reverse	+ #27278	q50	1	94.73218956300116	yes
+128	reverse	+ #27278	q50	2	92.36948861300334	yes
+128	reverse	+ #27278	q50	3	91.39864574300009	yes
+128	reverse	join filters	q72	warm-up	54.386297832999844	yes
+128	reverse	join filters	q72	1	45.019563605004805	yes
+128	reverse	join filters	q72	2	52.0818571780037	yes
+128	reverse	join filters	q72	3	47.65031142500084	yes
+128	reverse	join filters	q95	warm-up	100.81202982899413	yes
+128	reverse	join filters	q95	1	106.59309868200216	yes
+128	reverse	join filters	q95	2	84.69831743000395	yes
+128	reverse	join filters	q95	3	72.24904783999955	yes
+128	reverse	join filters	q50	warm-up	81.55754403399624	yes
+128	reverse	join filters	q50	1	86.68707779500255	yes
+128	reverse	join filters	q50	2	80.67064371699962	yes
+128	reverse	join filters	q50	3	83.1741816520007	yes
+128	reverse	join filters + SQL bound	q72	warm-up	46.457910098004504	yes
+128	reverse	join filters + SQL bound	q72	1	59.4423697769962	yes
+128	reverse	join filters + SQL bound	q72	2	54.954168002994265	yes
+128	reverse	join filters + SQL bound	q72	3	50.144608638001955	yes
+128	reverse	join filters + #27278	q72	warm-up	50.76803161299904	yes
+128	reverse	join filters + #27278	q72	1	48.101260089999414	yes
+128	reverse	join filters + #27278	q72	2	60.21300182599953	yes
+128	reverse	join filters + #27278	q72	3	53.21151103400189	yes
+128	reverse	join filters + #27278	q95	warm-up	113.94390264100366	yes
+128	reverse	join filters + #27278	q95	1	84.50613594400056	yes
+128	reverse	join filters + #27278	q95	2	115.12829165600124	yes
+128	reverse	join filters + #27278	q95	3	104.24851321500319	yes
+128	reverse	join filters + #27278	q50	warm-up	86.36232698600361	yes
+128	reverse	join filters + #27278	q50	1	74.80074287900061	yes
+128	reverse	join filters + #27278	q50	2	106.8828805459998	yes
+128	reverse	join filters + #27278	q50	3	99.67680482399737	yes
+128	reverse	join filters + #27278 + SQL bound	q72	warm-up	52.19407014999888	yes
+128	reverse	join filters + #27278 + SQL bound	q72	1	55.11443908700312	yes
+128	reverse	join filters + #27278 + SQL bound	q72	2	45.83758406199922	yes
+128	reverse	join filters + #27278 + SQL bound	q72	3	43.983361155005696	yes
+128	reverse	+ #27278 + #27928	q72	warm-up	68.71394456900452	yes
+128	reverse	+ #27278 + #27928	q72	1	67.33871560300031	yes
+128	reverse	+ #27278 + #27928	q72	2	61.226843836004264	yes
+128	reverse	+ #27278 + #27928	q72	3	59.383205769001506	yes
+128	reverse	+ #27278 + #27928	q95	warm-up	115.93658014300308	yes
+128	reverse	+ #27278 + #27928	q95	1	82.35514725099347	yes
+128	reverse	+ #27278 + #27928	q95	2	78.96069196799363	yes
+128	reverse	+ #27278 + #27928	q95	3	67.43950210200273	yes
+128	reverse	+ #27278 + #27928	q50	warm-up	96.1833154019987	yes
+128	reverse	+ #27278 + #27928	q50	1	84.13295654100511	yes
+128	reverse	+ #27278 + #27928	q50	2	79.11044353799662	yes
+128	reverse	+ #27278 + #27928	q50	3	76.55756379399827	yes
+128	reverse	join filters + #27278 + #27928	q72	warm-up	47.327157644998806	yes
+128	reverse	join filters + #27278 + #27928	q72	1	66.03845084799832	yes
+128	reverse	join filters + #27278 + #27928	q72	2	48.33068996400107	yes
+128	reverse	join filters + #27278 + #27928	q72	3	48.75443984100275	yes
+128	reverse	join filters + #27278 + #27928	q95	warm-up	135.59761043300387	yes
+128	reverse	join filters + #27278 + #27928	q95	1	136.78955299999507	yes
+128	reverse	join filters + #27278 + #27928	q95	2	104.48768494100659	yes
+128	reverse	join filters + #27278 + #27928	q95	3	99.57558368000173	yes
+128	reverse	join filters + #27278 + #27928	q50	warm-up	106.56727045500156	yes
+128	reverse	join filters + #27278 + #27928	q50	1	104.33540072199685	yes
+128	reverse	join filters + #27278 + #27928	q50	2	105.97372866999649	yes
+128	reverse	join filters + #27278 + #27928	q50	3	85.17391666199546	yes
