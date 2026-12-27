@@ -8,7 +8,7 @@
 | JDK | Amazon Corretto 17.0.21.1.2, tarball `amazon-corretto-17.0.21.1.2-linux-x64.tar.gz`, sha256 `d8a350b5988f58e6186ddc1db584af170e9d56862816d4a578e9570d85307e2c` |
 | Iceberg | `iceberg-spark-runtime-4.1_2.13-1.11.0.jar`, sha256 in `harness/pins.json`; Hadoop catalog on local disk |
 | Comet 1.2.0 | `comet-spark-spark4.1_2.13-1.2.0.jar` from Maven Central, sha256 in `harness/pins.json` |
-| Comet source (every other Comet build) | apache/datafusion-comet commit `d30f5a871f09cad54f686d06963552253493fccc` (GitHub tarball sha256 `b4c1d90924a5429c3921ed0c97b7cc66f9f5051571fce29f1450b728ee0e824b`), `native/Cargo.lock` sha256 `c784c0ec8e1e032c2d3bca8d22c483883a9c44b7122b02c313e38c20e14a38bd`, DataFusion 56.0.0 |
+| Comet source (every other Comet build, except those of `results/pr-8069-threadripper.md` and `results/pr-8068-threadripper.md`, which list their own commits) | apache/datafusion-comet commit `d30f5a871f09cad54f686d06963552253493fccc` (GitHub tarball sha256 `b4c1d90924a5429c3921ed0c97b7cc66f9f5051571fce29f1450b728ee0e824b`), `native/Cargo.lock` sha256 `c784c0ec8e1e032c2d3bca8d22c483883a9c44b7122b02c313e38c20e14a38bd`, DataFusion 56.0.0 |
 | Rust / protoc | rustc 1.100.1; protoc 4.29.3 (Maven `com.google.protobuf:protoc:4.29.3`, linux-x86_64) |
 | Python packages | DuckDB 1.4.4 and `duckdb-extension-tpcds` 1.4.4, zstandard 0.25.0 |
 | OS | Ubuntu 24.04.5 |
@@ -19,8 +19,9 @@ The Python version on the measurement host is not recorded in the run summaries.
 
 ## Comet builds
 
-The result pages use the build names in the first column. The runners and `configs/arms.json` use the arm codes;
-`./bench.sh build NAME ...` writes the jar name. Patches are in `patches/` (apply order in `patches/README.md`).
+The result pages use the build names in the first column, except the two PR pages, which name their own builds.
+The runners and `configs/arms.json` use the arm codes; `./bench.sh build NAME ...` writes the jar name.
+Patches are in `patches/` (apply order in `patches/README.md`).
 
 | Build | Arm code | Jar name | Native library source | Cargo profile |
 | --- | --- | --- | --- | --- |

@@ -55,9 +55,9 @@ The PR's head later moved to `7d5b470f1`, an empty commit on top of `8dfbfaecc` 
 "Six" is q72, q95, q50, q17, q75 and q78, in that order. JVMs are numbered in run order from 0.
 
 Session 5's plan had eight JVMs: head chunk 0, main, main, head chunk 0, main, head chunk 0, head chunk 0, main. We
-stopped JVM 5 by hand at 19:10:03, 83 s after it started, because we had misjudged the time left on the host. JVMs
-6 and 7 did not run. JVM 5 is left out of the tables. Session 5 ran q17 and q75, the two queries where the first
-head at chunk 0 was "higher" than main in session 1.
+stopped JVM 5 by hand at 19:10:03, 83 s after it started, to use the host's remaining time, which ended at 19:59,
+for the first #8068 session in `pr-8068-threadripper.md`. JVMs 6 and 7 did not run. JVM 5 is left out of the tables.
+Session 5 ran q17 and q75, the two queries where the first head at chunk 0 was "higher" than main in session 1.
 
 A run of the first head at chunk 0 against main on q17 and q75 started at 16:42:52 and was stopped at 16:46:00, before
 any query finished, when we saw that #8069's head had moved to `8dfbfaecc`. It has no data; session 5 replaced it.

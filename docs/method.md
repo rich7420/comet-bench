@@ -79,9 +79,10 @@ from the same session or (with `--ref`) an earlier one.
   relative or 1e-10 absolute), `multiset` (same rows as a multiset) and `numeric` (cell by cell in row order:
   integers and decimals exactly equal, floats within 1e-9 relative, per-column totals equal). All three must hold.
 - Ties: when a query's final `ORDER BY ... LIMIT` has ties, correct engines can return different rows.
-  `run_tie.py` appends every output column, by ordinal, to that `ORDER BY` and reruns the query on every arm. In
-  the 103-query runs q65 was the only such query: Spark's two passes differed from each other, and the total-order
-  version was `exact` for every arm (`results/103-queries.md`).
+  `run_tie.py` appends every output column, by ordinal, to that `ORDER BY` and reruns the query on the arms in
+  `--arms` (default Spark, Comet main, join filters and Comet 1.2.0). In the 103-query runs q65 was the only such
+  query: Spark's two passes differed from each other, and the total-order version was `exact` in all four of those
+  builds. The tie re-run left out chunks v1, 8 MiB (`results/103-queries.md`).
 - Errors, timeouts and JVM crashes are recorded per query and kept in the denominators; they are never retried
   silently.
 
