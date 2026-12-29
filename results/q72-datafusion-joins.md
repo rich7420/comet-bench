@@ -93,9 +93,10 @@ was not run.
 
 Metrics of q72's main join, `CometSortMergeJoin [cs_item_sk], [inv_item_sk], Inner, (inv_quantity_on_hand <
 cs_quantity)`, from the event logs. "Total time for joining" is summed over tasks; the value is the median of the
-three timed passes, forward / reverse. The probe-side range spans all six timed passes.
+three timed passes, forward / reverse. The rows read are Comet's "Number of rows consumed by probe-side", which counts
+both inputs of DataFusion's sort-merge join; their range spans all six timed passes.
 
-| Build | Total time for joining (s) | Rows produced | Rows consumed by the probe side |
+| Build | Total time for joining (s) | Rows produced | Rows read from both inputs |
 | --- | ---: | ---: | ---: |
 | + #27278 | 547.9 / 537.5 | 7,079,858,237 | 791,045,970–791,072,154 |
 | + #27278 + #27928 | 322.5 / 312.4 | 7,079,858,237 | 791,045,970–791,072,154 |
