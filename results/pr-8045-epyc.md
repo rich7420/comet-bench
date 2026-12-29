@@ -41,8 +41,9 @@ them in the same run, 4 passes each, new join on.
 ## The key filter in other TPC-DS queries
 
 Counted in the final adaptive plans of the 103 queries at SF1000, from the 64-slot run with join filters in
-`103-queries.md` (another host, broadcast threshold 10 MiB). A candidate joins on one key and has a hash join on one of
-its streamed columns above it. Its own condition is ignored, #8068 itself needs a `<`.
+`103-queries.md` (another host, broadcast threshold 10 MiB). A candidate joins on one key, and
+above it is an inner hash join on one of its streamed columns, with one key and no other condition. The candidate's own
+condition is ignored, #8068 itself needs a `<`.
 
 | Inner sort-merge joins | Joins | Queries |
 | --- | ---: | --- |
