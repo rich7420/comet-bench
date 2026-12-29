@@ -17,6 +17,7 @@ Java side of each jar are listed in `docs/reproducibility.md` ("Comet builds").
 | `chunked-reservation.patch` | `native/core/src/execution/memory_pools/spark_memory.rs` | The same manager, which also counts the bytes the pool has taken and not given back. When that count reaches zero, it hands its kept chunks back to Spark at once, not only when it is dropped. |
 | `pool-logging.patch` | `spark/src/main/java/org/apache/spark/CometTaskMemoryManager.java` | Logs the state of Spark's off-heap execution pool at WARN, in lines that start with `COMETPROBE`. It is measurement instrumentation, not a proposed change. |
 | `memory-call-counts.patch` | `native/core/src/execution/memory_pools/{count_pool,mod,spark_memory}.rs` | Applies to `9c07148ec`, the first commit of #8069, not to `d30f5a871`. Wraps each plan's outermost native memory pool and counts, per consumer kind, the pool's grow and shrink calls and the JNI calls into Spark's memory manager made during them, and per consumer instance the grows and JNI acquires; prints one `COMETCONS` line per plan. Measurement instrumentation, not a proposed change (`results/pr-8069-threadripper.md`, session 2). |
+| `pr-8045-bench-cases.patch` | `native/operators/benches/sort_merge_join.rs` | Applies to `9acdbdee0`, the head of #8045, not to `d30f5a871`. Adds the cases marked + in `results/pr-8045-epyc.md`. |
 
 Details from the code:
 

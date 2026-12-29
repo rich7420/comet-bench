@@ -1,0 +1,208 @@
+diff --git a/native/operators/benches/sort_merge_join.rs b/native/operators/benches/sort_merge_join.rs
+index 6df40aa5b..dbdd95327 100644
+--- a/native/operators/benches/sort_merge_join.rs
++++ b/native/operators/benches/sort_merge_join.rs
+@@ -161,6 +161,11 @@ fn inputs() -> Vec<Inputs> {
+             left: batches("l", (0..20_000).map(|i| i / 100).collect(), false),
+             right: batches("r", (0..20_000).map(|i| i / 100).collect(), false),
+         },
++        Inputs {
++            name: "x256_to_x4",
++            left: batches("l", (0..N / 4).map(|i| i / 256).collect(), false),
++            right: batches("r", (0..N / 256).map(|i| i / 4).collect(), false),
++        },
+         // Eight keys of 8,192 buffered rows in batches of 64 rows, so each key group spans 128
+         // buffered batches, and four streamed rows per key.
+         Inputs {
+@@ -409,6 +414,38 @@ fn with_offset(name: &'static str, offset: i64, case: FilteredCase) -> FilteredC
+     }
+ }
+ 
++/// `case` with every other left row passing with all of its right rows and the rest with none.
++fn alternating(name: &'static str, case: FilteredCase) -> FilteredCase {
++    let (schema, batches) = case.left;
++    let batches = batches
++        .iter()
++        .map(|b| {
++            let mut columns = b.columns().to_vec();
++            columns[case.left_col] = Arc::new(Int64Array::from_iter_values(
++                (0..b.num_rows()).map(|i| (i % 2) as i64 * 1000),
++            ));
++            RecordBatch::try_new(Arc::clone(&schema), columns).unwrap()
++        })
++        .collect();
++    FilteredCase {
++        name,
++        left: (schema, batches),
++        ..case
++    }
++}
++
++/// About half of the keys `0..n`, at random, so that the matching keys come in short runs.
++fn half_of(n: i64) -> Vec<i64> {
++    let mut rng = Rng(0xD1B5_4A32_D192_ED03);
++    (0..n).filter(|_| rng.below(2) == 0).collect()
++}
++
++/// `n` random keys in `0..n`: most occur once or a few times, some not at all.
++fn random_keys(n: i64, seed: u64) -> Vec<i64> {
++    let mut rng = Rng(seed);
++    (0..n).map(|_| rng.below(n as u64)).collect()
++}
++
+ fn filtered_cases() -> Vec<FilteredCase> {
+     const N: i64 = 1 << 18;
+     vec![
+@@ -462,6 +499,144 @@ fn filtered_cases() -> Vec<FilteredCase> {
+                 keyed_case("", (0..N).collect(), (0..N).collect(), 1000),
+             ),
+         ),
++        // Every pair passes, and the matching keys come in runs of two on average.
++        with_offset(
++            "one_to_half_all",
++            1000,
++            keyed_case("", (0..2 * N).collect(), half_of(2 * N), 1000),
++        ),
++        with_offset(
++            "one_to_half_all_left",
++            1000,
++            as_join(
++                "",
++                JoinType::Left,
++                keyed_case("", (0..2 * N).collect(), half_of(2 * N), 1000),
++            ),
++        ),
++        keyed_case(
++            "one_to_half_half",
++            (0..2 * N).collect(),
++            half_of(2 * N),
++            1000,
++        ),
++        with_offset(
++            "random_dups_all",
++            1000,
++            keyed_case(
++                "",
++                random_keys(N, 0xA076_1D64_78BD_642F),
++                random_keys(N, 0xE703_7ED1_A0B4_28DB),
++                1000,
++            ),
++        ),
++        // No pair passes.
++        with_offset(
++            "one_to_half_none",
++            -1000,
++            keyed_case("", (0..2 * N).collect(), half_of(2 * N), 1000),
++        ),
++        with_offset(
++            "one_to_half_none_left",
++            -1000,
++            as_join(
++                "",
++                JoinType::Left,
++                keyed_case("", (0..2 * N).collect(), half_of(2 * N), 1000),
++            ),
++        ),
++        with_offset(
++            "fk_pk_x4_none",
++            -1000,
++            keyed_case(
++                "",
++                (0..4 * N).map(|i| i / 4).collect(),
++                (0..N).collect(),
++                1000,
++            ),
++        ),
++        with_offset(
++            "fk_pk_x4_none_left",
++            -1000,
++            as_join(
++                "",
++                JoinType::Left,
++                keyed_case(
++                    "",
++                    (0..4 * N).map(|i| i / 4).collect(),
++                    (0..N).collect(),
++                    1000,
++                ),
++            ),
++        ),
++        // About one pair in 1,000 passes.
++        with_offset(
++            "fk_pk_x4_few",
++            -955,
++            keyed_case(
++                "",
++                (0..4 * N).map(|i| i / 4).collect(),
++                (0..N).collect(),
++                1000,
++            ),
++        ),
++        with_offset(
++            "fk_pk_x4_all",
++            1000,
++            keyed_case(
++                "",
++                (0..4 * N).map(|i| i / 4).collect(),
++                (0..N).collect(),
++                1000,
++            ),
++        ),
++        as_join(
++            "one_to_one_half_full",
++            JoinType::Full,
++            keyed_case("", (0..N).collect(), (0..N).collect(), 1000),
++        ),
++        as_join(
++            "two_to_two_half_full",
++            JoinType::Full,
++            keyed_case(
++                "",
++                (0..N).map(|i| i / 2).collect(),
++                (0..N).map(|i| i / 2).collect(),
++                1000,
++            ),
++        ),
++        // 256 streamed rows and 4 buffered rows per key, as when events join the few versions of
++        // their entity on a range.
++        keyed_case(
++            "x256_to_x4_half",
++            (0..N).map(|i| i / 256).collect(),
++            (0..N / 64).map(|i| i / 4).collect(),
++            1000,
++        ),
++        alternating(
++            "x256_to_x4_alternating",
++            keyed_case(
++                "",
++                (0..N).map(|i| i / 256).collect(),
++                (0..N / 64).map(|i| i / 4).collect(),
++                1000,
++            ),
++        ),
++        alternating(
++            "x8_to_x4_alternating",
++            keyed_case(
++                "",
++                (0..N).map(|i| i / 8).collect(),
++                (0..N / 2).map(|i| i / 4).collect(),
++                1000,
++            ),
++        ),
++        keyed_case(
++            "x8_to_x4_half",
++            (0..N).map(|i| i / 8).collect(),
++            (0..N / 2).map(|i| i / 4).collect(),
++            1000,
++        ),
+         as_join(
+             "many_to_many_x100_selective_full",
+             JoinType::Full,
+@@ -600,6 +775,7 @@ fn criterion_benchmark(c: &mut Criterion) {
+         ("sparse_pk_fk_x4", &[JoinType::Inner]),
+         ("string_key_fk_pk_x4", &[JoinType::Inner]),
+         ("many_to_many_x100", &[JoinType::Inner, JoinType::Full]),
++        ("x256_to_x4", &[JoinType::Inner]),
+         ("group_spans_small_batches", &[JoinType::Inner]),
+     ];
+     let all = inputs();

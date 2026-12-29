@@ -104,3 +104,5 @@ main.
 - The two filters of #8068 separately, a query where the filter before the sort keeps most rows, and 128 slots.
 - #8068's first commit against `f8bce4cc1`.
 - q72 with the sort-merge join operator of apache/datafusion-comet#8045.
+
+`pr-8045-epyc.md` has q72 with each filter alone and with #8045's join, on another host.

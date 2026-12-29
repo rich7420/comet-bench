@@ -10,7 +10,7 @@ queries, how its time changes when the task slots grow from the physical cores t
 Q72 gains when join filters run before the sorts.
 
 The repository holds the harness, the run configurations, the pinned query hashes, the correctness checker, the
-analysis scripts, the Comet patches that were measured (`patches/`), two small repros of problems found on the way
+analysis scripts, the Comet patches that were measured (`patches/`), small repros of problems found on the way
 (`repro/`) and facts-only summaries of the runs (`results/`). It holds no data, no jars, no query text and no raw
 outputs of the benchmark runs (the repros keep their own small outputs). These results are not TPC-DS benchmark results; see [NOTICE](NOTICE).
 
@@ -25,7 +25,7 @@ outputs of the benchmark runs (the repros keep their own small outputs). These r
 | `analysis/` | Summaries and comparisons of run status files, timing-noise analysis. |
 | `results/` | Facts-only summaries of the runs, one page per topic (`results/README.md` lists them), and the SF1000 table signatures. |
 | `patches/` | The Comet patches behind the patched builds, with base commit and apply order. |
-| `repro/` | `union-coalesce/`: a small PySpark query where AQE coalesces every branch of a Comet union as one group. `subquery-race/`: a harness for the unlocked read in `CometScalarSubquery.getSubquery`. |
+| `repro/` | `union-coalesce/`: a small PySpark query where AQE coalesces every branch of a Comet union as one group. `subquery-race/`: a harness for the unlocked read in `CometScalarSubquery.getSubquery`. `smj-full-join/`: the tables and query of a full sort-merge join with a condition. |
 | `docs/` | `method.md` (measurement protocol), `reproducibility.md` (versions, pins, builds and arm codes, hardware), `harness-notes.md` (the original pilot notes for `pilot.py`, `phases.py`, `v4.py`, `warehouse.py`). |
 | `tools/` | `scrub_check.py` (pre-publication scan), `setup_host.sh` (toolchain install on Ubuntu). |
 | `bench.sh` | One entry point for the steps below. |
