@@ -18,11 +18,18 @@ download them from these sources and check their sha256:
 
 Apache DataFusion Comet, Apache Spark and Apache Iceberg are projects of the Apache Software Foundation. This
 repository downloads their released artifacts or builds Comet from its source. patches/ holds diffs against Apache
-DataFusion Comet source (Apache License 2.0), and repro/union-coalesce/README.md quotes one Comet source comment. No
+DataFusion Comet source, and one, radix-sort.patch, against Apache DataFusion and Apache Arrow Rust source (all Apache
+License 2.0), and repro/union-coalesce/README.md quotes one Comet source comment. No
 other Comet, Spark or Iceberg code is included.
 
 Apache DataFusion Comet
 Copyright 2024-2026 The Apache Software Foundation
+
+Apache DataFusion
+Copyright 2019-2026 The Apache Software Foundation
+
+Apache Arrow
+Copyright 2016-2026 The Apache Software Foundation
 
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).

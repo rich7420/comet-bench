@@ -1,0 +1,105 @@
+diff --git a/arrow-row/src/lib.rs b/arrow-row/src/lib.rs
+index fcce0ec..f6b1d1e 100644
+--- a/arrow-row/src/lib.rs
++++ b/arrow-row/src/lib.rs
+@@ -177,6 +177,7 @@ use arrow_array::types::{Int16Type, Int32Type, Int64Type};
+ 
+ mod fixed;
+ mod list;
++pub mod radix;
+ mod run;
+ mod variable;
+ 
+diff --git a/datafusion-physical-plan/src/sorts/exp.rs b/datafusion-physical-plan/src/sorts/exp.rs
+new file mode 100644
+index 0000000..4c31959
+--- /dev/null
++++ b/datafusion-physical-plan/src/sorts/exp.rs
+@@ -0,0 +1,35 @@
++//! Experiment only: the environment picks the kernel and the run size of sorts by two or more columns.
++//! Unset, both functions do exactly what DataFusion 56.0.0 does.
++
++use std::sync::{Arc, OnceLock};
++
++use arrow::array::UInt32Array;
++use arrow::compute::{SortColumn, lexsort_to_indices};
++use arrow::error::ArrowError;
++use arrow::row::radix::radix_sort_to_indices;
++use arrow::row::{RowConverter, SortField};
++
++/// (radix sort for two or more columns, target bytes of a coalesced run or 0)
++pub(crate) fn exp() -> (bool, usize) {
++    static EXP: OnceLock<(bool, usize)> = OnceLock::new();
++    *EXP.get_or_init(|| {
++        let var = |name| std::env::var(name).ok();
++        let run = var("COMET_EXP_RUN_BYTES").map_or(0, |v| v.parse().expect("COMET_EXP_RUN_BYTES"));
++        let exp = (var("COMET_EXP_RADIX").as_deref() == Some("1"), run);
++        eprintln!("COMET_EXP radix={} run_bytes={}", exp.0, exp.1);
++        exp
++    })
++}
++
++pub(crate) fn sort_indices(columns: &[SortColumn]) -> Result<UInt32Array, ArrowError> {
++    if columns.len() < 2 || !exp().0 {
++        return lexsort_to_indices(columns, None);
++    }
++    let fields = columns
++        .iter()
++        .map(|c| SortField::new_with_options(c.values.data_type().clone(), c.options.unwrap_or_default()))
++        .collect();
++    let values: Vec<_> = columns.iter().map(|c| Arc::clone(&c.values)).collect();
++    let rows = RowConverter::new(fields)?.convert_columns(&values)?;
++    radix_sort_to_indices(&rows, None)
++}
+diff --git a/datafusion-physical-plan/src/sorts/mod.rs b/datafusion-physical-plan/src/sorts/mod.rs
+index dc65c6e..2b63ed6 100644
+--- a/datafusion-physical-plan/src/sorts/mod.rs
++++ b/datafusion-physical-plan/src/sorts/mod.rs
+@@ -6,6 +6,7 @@
+ 
+ mod builder;
+ mod cursor;
++mod exp;
+ mod merge;
+ #[cfg(test)]
+ mod merge_trace;
+diff --git a/datafusion-physical-plan/src/sorts/sort.rs b/datafusion-physical-plan/src/sorts/sort.rs
+index a84315b..baf8826 100644
+--- a/datafusion-physical-plan/src/sorts/sort.rs
++++ b/datafusion-physical-plan/src/sorts/sort.rs
+@@ -735,7 +735,9 @@ impl ExternalSorter {
+         // left as one run per batch: the row-format merge of many small runs
+         // beats sorting a few large runs with the lexicographic comparator.
+         let batches = std::mem::take(&mut self.in_mem_batches);
+-        let runs = if coalesce_runs && self.expr.len() == 1 {
++        let runs = if coalesce_runs
++            && (self.expr.len() == 1 || crate::sorts::exp::exp().1 > 0)
++        {
+             self.coalesce_in_mem_batches_into_runs(batches)?
+         } else {
+             batches
+@@ -860,7 +862,10 @@ impl ExternalSorter {
+         &mut self,
+         batches: Vec<RecordBatch>,
+     ) -> Result<Vec<RecordBatch>> {
+-        let target = self.sort_in_place_threshold_bytes.max(1);
++        let target = match (self.expr.len(), crate::sorts::exp::exp().1) {
++            (1, _) | (_, 0) => self.sort_in_place_threshold_bytes.max(1),
++            (_, run_bytes) => run_bytes,
++        };
+         let mut runs: Vec<RecordBatch> = Vec::new();
+         let mut group: Vec<RecordBatch> = Vec::new();
+         let mut group_bytes = 0usize;
+diff --git a/datafusion-physical-plan/src/sorts/stream.rs b/datafusion-physical-plan/src/sorts/stream.rs
+index 246237f..2d418e3 100644
+--- a/datafusion-physical-plan/src/sorts/stream.rs
++++ b/datafusion-physical-plan/src/sorts/stream.rs
+@@ -425,7 +425,7 @@ impl Iterator for IncrementalSortIterator {
+                     Err(e) => return Some(Err(e)),
+                 };
+ 
+-                let indices = match lexsort_to_indices(&sort_columns, None) {
++                let indices = match crate::sorts::exp::sort_indices(&sort_columns) {
+                     Ok(indices) => indices,
+                     Err(e) => return Some(Err(e.into())),
+                 };

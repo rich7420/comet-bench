@@ -126,6 +126,7 @@ a fixed threshold. `results/README.md` lists what was measured.
 | Unlocked read in `CometScalarSubquery.getSubquery` | issue [#8066](https://github.com/apache/datafusion-comet/issues/8066), fix [#8067](https://github.com/apache/datafusion-comet/pull/8067) | `repro/subquery-race/` |
 | Filters below a sort-merge join, before its sorts (Q72) | issue [#8070](https://github.com/apache/datafusion-comet/issues/8070), PR [#8068](https://github.com/apache/datafusion-comet/pull/8068) | `patches/join-filters.patch`, `results/q72-datafusion-joins.md`, `results/pr-8068-threadripper.md` |
 | Asking Spark for memory in chunks | draft PR [#8069](https://github.com/apache/datafusion-comet/pull/8069), follows [#5383](https://github.com/apache/datafusion-comet/issues/5383) (closed as not planned) | `patches/chunked-reservation.patch`, `results/memory-manager-calls.md`, `results/pr-8069-threadripper.md` |
+| Radix sort for several keys, with small batches combined first | asked for in [#8070](https://github.com/apache/datafusion-comet/issues/8070); [apache/arrow-rs#9683](https://github.com/apache/arrow-rs/pull/9683) and [apache/datafusion#26931](https://github.com/apache/datafusion/pull/26931) are others' pull requests | `patches/radix-sort.patch`, `results/radix-sort-epyc.md` |
 
 The pull requests are based on Comet main at `6cbd07f8d` (2026-12-22), not `d30f5a871`, so their diffs differ from
 the patches here. #8069 reads the chunk size from the Spark setting `spark.comet.exec.memoryPool.acquireChunkSize`
@@ -135,7 +136,8 @@ and `results/pr-8068-threadripper.md`, which measured the pull requests' own com
 
 ## Limitations
 
-- Two hosts, Spark local mode only; no cluster, no network shuffle, no object storage.
+- Three hosts, one at a time, in Spark local mode (`results/radix-sort-epyc.md` also has eight executors on one host); no network
+  shuffle, no object storage.
 - The 103-query numbers come from one JVM per arm with one timed pass. Per-query claims use interleaved runs with at
   least two JVMs per arm.
 - Most Comet builds used a Cargo profile with LTO off and 16 codegen units (`bench`). Rebuilt with Comet's release
